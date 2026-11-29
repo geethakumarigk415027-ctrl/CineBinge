@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="anime">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineBinge — Anime &amp; Movie Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SVG Gooey / Liquid Refraction Filter -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="liquid-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+          result="goo"
+        />
+        <feBlend in="SourceGraphic" in2="goo" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Ambient Liquid Backdrop -->
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+    <div class="liquid-orb orb-4"></div>
+    <div class="liquid-wave wave-1"></div>
+    <div class="liquid-wave wave-2"></div>
+    <div class="liquid-mesh"></div>
+  </div>
+
+  <!-- Top Liquid Glass Navigation Bar -->
+  <header class="top-dock">
+    <div class="dock-inner glass-panel">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cbGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--accent-1)" />
+                <stop offset="52%" stop-color="var(--accent-2)" />
+                <stop offset="100%" stop-color="var(--accent-3)" />
+              </linearGradient>
+            </defs>
+            <!-- Dark cinema film frame -->
+            <rect x="2.5" y="4.5" width="35" height="31" rx="9" fill="#070912" stroke="url(#cbGrad)" stroke-width="2" />
+            <!-- Film strip perforations (Movies) -->
+            <rect x="6" y="8.5" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <rect x="6" y="18.4" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <rect x="6" y="28.3" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <rect x="31" y="8.5" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <rect x="31" y="18.4" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <rect x="31" y="28.3" width="3" height="3.2" rx="1" fill="url(#cbGrad)" opacity="0.85" />
+            <!-- Cinema Play Triangle -->
+            <path d="M15.5 13.8L25.5 20L15.5 26.2V13.8Z" fill="url(#cbGrad)" />
+            <!-- Anime 4-point Sparkle Star -->
+            <path d="M27.5 8.5L28.5 11.2L31.2 12.2L28.5 13.2L27.5 15.9L26.5 13.2L23.8 12.2L26.5 11.2L27.5 8.5Z" fill="#ffffff" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>CineBinge</strong>
+          <small>Anime &amp; Movies</small>
+        </span>
+      </a>
+
+      <!-- Primary Anime <-> Movies Liquid Switch -->
+      <div class="mode-switch-wrap" role="group" aria-label="Switch between Anime and Movies">
+        <button
+          type="button"
+          class="liquid-switch"
+          id="modeSwitchBtn"
+          aria-pressed="false"
+          title="Switch between Anime and Movies"
+        >
+          <span class="switch-goo-layer" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="switch-option opt-anime active" data-mode-label="anime">
+            <span class="opt-icon" aria-hidden="true">✦</span>
+            Anime
+          </span>
+          <span class="switch-option opt-movie" data-mode-label="movie">
+            <span class="opt-icon" aria-hidden="true">🎬</span>
+            Movies
+          </span>
+        </button>
+      </div>
+
+      <!-- Page Navigation (Home / My Lists) -->
+      <nav class="page-nav" aria-label="Primary pages">
+        <a href="#home" class="nav-pill active" data-nav="home">
+          <span>Home</span>
+        </a>
+        <a href="#lists" class="nav-pill" data-nav="lists">
+          <span>My Lists</span>
+          <span class="nav-count" id="navTotalCount">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== HOME PAGE ==================== -->
+    <section id="page-home" class="page-view active" aria-labelledby="homeHeading">
+      <div class="hero-grid">
+        <div class="hero-copy glass-panel">
+          <div class="mode-badge" id="heroModeBadge">
+            <span class="pulse-dot"></span>
+            <span id="heroModeLabel">Anime Sanctuary</span>
+          </div>
+          <h1 id="homeHeading">
+            Curate your <span class="gradient-text" id="heroAccentWord">Anime</span> universe in liquid glass.
+          </h1>
+          <p class="hero-sub">
+            Switch effortlessly between Anime and Movies, save titles to your home shelf, inspect
+            spoiler-free premises, and jump straight to your saved watch links.
+          </p>
+          <div class="hero-stats" id="heroStats">
+            <div class="stat-pill">
+              <strong id="statTotalMode">0</strong>
+              <span id="statTotalLabel">Saved Anime</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statWatchingMode">0</strong>
+              <span>Watching</span>
+            </div>
+            <div class="stat-pill">
+              <strong id="statWatchedMode">0</strong>
+              <span>Watched</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Add Form Saved to Home Page -->
+        <form id="addMediaForm" class="add-card glass-panel" autocomplete="off">
+          <div class="add-card-header">
+            <div>
+              <h2>Add to <span id="formTargetType">Anime</span></h2>
+              <p class="muted-text">Saved straight to your home shelf &amp; lists.</p>
+            </div>
+            <span class="type-chip" id="formTypeChip">ANIME</span>
+          </div>
+
+          <div class="form-row">
+            <label for="mediaTitleInput">
+              Title <span class="req">*</span>
+              <span class="opt">(image &amp; summary fetch automatically as you type)</span>
+            </label>
+            <input
+              type="text"
+              id="mediaTitleInput"
+              name="title"
+              placeholder="e.g. Frieren: Beyond Journey's End"
+              required
+              maxlength="120"
+            />
+          </div>
+
+          <!-- Live Auto-Fetch Preview (Image + Spoiler-Free Summary) -->
+          <div id="autoPreviewBox" class="auto-preview-box" hidden>
+            <div class="auto-preview-thumb">
+              <img id="autoPreviewImg" src="" alt="" />
+            </div>
+            <div class="auto-preview-body">
+              <div class="auto-preview-top">
+                <span class="auto-preview-badge" id="autoPreviewSource">Auto-Fetched</span>
+                <div class="match-pager" id="matchPager" hidden>
+                  <button type="button" class="pager-btn" id="prevMatchBtn" aria-label="Previous match">‹</button>
+                  <span id="matchCounter">1 / 1</span>
+                  <button type="button" class="pager-btn" id="nextMatchBtn" aria-label="Next match">›</button>
+                </div>
+              </div>
+              <strong class="auto-preview-title" id="autoPreviewTitle">Searching…</strong>
+              <p class="auto-preview-summary" id="autoPreviewSummary"></p>
+            </div>
+          </div>
+
+          <div class="form-two-col">
+            <div class="form-row">
+              <label for="mediaStatusInput">Initial Status</label>
+              <select id="mediaStatusInput" name="status">
+                <option value="plan">Plan to Watch</option>
+                <option value="watching">Watching</option>
+                <option value="watched">Watched</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="mediaWatchUrlInput">
+                Watch Link <span class="opt">(optional)</span>
+              </label>
+              <input
+                type="text"
+                id="mediaWatchUrlInput"
+                name="watchUrl"
+                placeholder="Netmirror, Vidbox, or stream URL"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-liquid-primary" id="addSubmitBtn">
+              <span class="btn-shine" aria-hidden="true"></span>
+              <span>+ Save to Home</span>
+            </button>
+            <span class="lookup-hint" id="lookupStatusText">Type a name — cover &amp; summary auto-load</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Home Shelf Section -->
+      <section class="shelf-section" aria-labelledby="shelfHeading">
+        <div class="section-toolbar">
+          <div>
+            <h2 id="shelfHeading">Saved <span id="shelfModeTitle">Anime</span> Shelf</h2>
+            <p class="muted-text">Click any poster picture for its spoiler-free summary &amp; watch link.</p>
+          </div>
+          <div class="toolbar-controls">
+            <div class="search-glass">
+              <span aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="homeSearchInput"
+                placeholder="Search saved titles..."
+                aria-label="Search saved titles"
+              />
+            </div>
+            <a href="#lists" class="btn-glass-ghost" data-nav="lists">Manage Lists →</a>
+          </div>
+        </div>
+
+        <div id="homeMediaGrid" class="media-grid"></div>
+      </section>
+    </section>
+
+    <!-- ==================== LISTS / TRACKER PAGE ==================== -->
+    <section id="page-lists" class="page-view" aria-labelledby="listsHeading">
+      <div class="lists-header glass-panel">
+        <div>
+          <div class="mode-badge">
+            <span class="pulse-dot"></span>
+            <span id="listsModeBadge">Anime Watchlist</span>
+          </div>
+          <h1 id="listsHeading">Your <span class="gradient-text" id="listsAccentWord">Anime</span> Lists</h1>
+          <p class="muted-text">
+            Organize everything you saved as <strong>Watching</strong>, <strong>Plan to Watch</strong>, or
+            <strong>Watched</strong>. Click any picture for a spoiler-free summary &amp; stream redirect.
+          </p>
+        </div>
+
+        <div class="lists-scope-toggle">
+          <label class="glass-check">
+            <input type="checkbox" id="showAllTypesToggle" />
+            <span>Show Anime &amp; Movies together</span>
+          </label>
+          <a href="#home" class="btn-liquid-primary btn-sm" data-nav="home">
+            <span class="btn-shine" aria-hidden="true"></span>
+            <span>+ Add New</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Status Filter Liquid Tabs -->
+      <div class="status-tabs glass-panel" role="tablist" aria-label="Watchlist status filters">
+        <button type="button" class="status-tab active" data-status-filter="all" role="tab" aria-selected="true">
+          All <span class="tab-badge" id="countAll">0</span>
+        </button>
+        <button type="button" class="status-tab" data-status-filter="watching" role="tab" aria-selected="false">
+          <span class="dot dot-watching"></span> Watching <span class="tab-badge" id="countWatching">0</span>
+        </button>
+        <button type="button" class="status-tab" data-status-filter="plan" role="tab" aria-selected="false">
+          <span class="dot dot-plan"></span> Plan to Watch <span class="tab-badge" id="countPlan">0</span>
+        </button>
+        <button type="button" class="status-tab" data-status-filter="watched" role="tab" aria-selected="false">
+          <span class="dot dot-watched"></span> Watched <span class="tab-badge" id="countWatched">0</span>
+        </button>
+      </div>
+
+      <div id="listsContainer" class="lists-stack"></div>
+    </section>
+  </main>
+
+  <!-- ==================== DETAIL MODAL (Picture Click) ==================== -->
+  <div id="detailModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card glass-panel">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close details">✕</button>
+
+      <div class="modal-layout">
+        <div class="modal-poster-col">
+          <div class="modal-poster-frame">
+            <img id="modalPosterImg" src="" alt="" />
+          </div>
+          <div class="modal-meta-row">
+            <span class="type-chip" id="modalTypeChip">ANIME</span>
+            <span class="status-pill" id="modalStatusPill">Watching</span>
+          </div>
+        </div>
+
+        <div class="modal-body-col">
+          <h2 id="modalTitle">Title</h2>
+
+          <!-- Status Quick Switcher -->
+          <div class="modal-status-group" role="group" aria-label="Update watch status">
+            <button type="button" class="status-choice" data-set-status="watching">Watching</button>
+            <button type="button" class="status-choice" data-set-status="plan">Plan to Watch</button>
+            <button type="button" class="status-choice" data-set-status="watched">Watched</button>
+          </div>
+
+          <!-- Spoiler-Free Summary Box -->
+          <div class="summary-box">
+            <div class="box-label-row">
+              <span class="spoiler-free-tag">✦ Spoiler-Free Summary</span>
+              <button type="button" class="text-action-btn" id="toggleEditSummaryBtn">Edit</button>
+            </div>
+            <p id="modalSummaryText" class="summary-text"></p>
+            <div id="summaryEditWrap" class="summary-edit-wrap" hidden>
+              <textarea id="modalSummaryInput" rows="3" maxlength="400"></textarea>
+              <div class="inline-actions">
+                <button type="button" class="btn-glass-ghost btn-xs" id="saveSummaryBtn">Save Summary</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dedicated Watch Link Redirect Box (Netmirror / Vidbox / Custom) -->
+          <div class="watch-link-box" id="watchLinkBox">
+            <div class="box-label-row">
+              <span class="watch-box-title">▶ Watch Stream Box</span>
+              <span class="provider-pill" id="watchProviderBadge">Netmirror / Vidbox Ready</span>
+            </div>
+            <p class="watch-box-desc">
+              Save a direct page link from free sites like <strong>Netmirror</strong>, <strong>Vidbox</strong>, or any
+              stream URL to jump straight to watching.
+            </p>
+
+            <div class="watch-input-row">
+              <input
+                type="text"
+                id="modalWatchUrlInput"
+                placeholder="Paste watch page URL (e.g. https://vidbox.to/... or https://netmirror.app/...)"
+              />
+              <button type="button" class="btn-glass-ghost btn-sm" id="saveWatchUrlBtn">Save Link</button>
+            </div>
+
+            <div class="quick-host-chips">
+              <span class="chips-label">Quick fill host:</span>
+              <button type="button" class="host-chip" data-host-prefix="https://netmirror.app/">Netmirror</button>
+              <button type="button" class="host-chip" data-host-prefix="https://vidbox.to/">Vidbox</button>
+            </div>
+
+            <div class="watch-redirect-bar" id="watchRedirectBar">
+              <span class="saved-url-preview" id="savedUrlPreview">No watch link saved yet.</span>
+              <div class="redirect-btns">
+                <button type="button" class="btn-liquid-primary btn-sm" id="redirectWatchBtn" disabled>
+                  <span class="btn-shine" aria-hidden="true"></span>
+                  <span>Watch Now →</span>
+                </button>
+                <a
+                  id="newTabWatchLink"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-glass-ghost btn-sm disabled-link"
+                  title="Open in new tab"
+                >
+                  ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer-actions">
+            <button type="button" class="btn-danger-ghost" id="deleteMediaBtn">Remove from Tracker</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="liquid-toast glass-panel" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
